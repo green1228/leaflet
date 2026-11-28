@@ -265,6 +265,11 @@ function render(k, done){
     const pw = c.ph.tab ? putTab(ctx, c.s, c.ph, ME.ph) : put(ctx, c.s, c.ph, ME.ph);
     if (c.ph.lb) put(ctx, c.s, {...c.ph.lb, al:'right', y:c.ph.y}, c.ph.lb.text, c.ph.x - pw - c.ph.lb.gap);   // 「문의」 꼬리표
     mark(ctx, c, ME.id);
+    {                             // 맨 아래 오른쪽에 작은 저작권 문구
+      const p = ctx.getImageData(1000*c.s, (c.h - 20)*c.s, 1, 1).data;
+      const dark = (p[0] + p[1] + p[2]) / 3 < 128;
+      put(ctx, c.s, {al:'right', size:13, wt:500, col: dark ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.42)', y:c.h - 15}, (ME.sa === 'GFP사업단' ? 'ⓒ GFP사업단 · ' : '') + '무단 수정·도용 금지', c.ph.x);   // GFP사업단이 아닌 분은 이름 없이
+    }
     cv.toBlob(b => done(URL.createObjectURL(b)), 'image/png');
   };
   img.src = BASE[k];
