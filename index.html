@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>내 이름 리플렛 만들기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#f4f1ec;color:#231f1b;letter-spacing:-0.02em;word-break:keep-all;line-height:1.5}
@@ -15,6 +16,7 @@
   .step h2{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
   .step h2 i{font-style:normal;display:inline-flex;width:26px;height:26px;border-radius:50%;background:#231f1b;color:#fff;font-size:14px;align-items:center;justify-content:center}
   .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .pick button span{word-break:keep-all}
   .pick button{border:3px solid transparent;background:#fff;border-radius:12px;padding:6px 6px 10px;cursor:pointer;font:inherit;color:inherit}
   .pick button img{width:100%;display:block;border-radius:7px;aspect-ratio:3/4;object-fit:cover;object-position:top}
   .pick button span{display:block;font-size:14px;font-weight:700;margin-top:8px}
@@ -102,7 +104,17 @@ const L = {
              sa:{x:1008,y:1302.1,al:'right',size:22,wt:600,col:'#ffd98a',gap:12,before:true},
              nm:{x:1008,y:1302.1,al:'right',size:27,wt:700,col:'#fff'},
              ph:{x:1008,y:1343.6,al:'right',size:31,wt:700,col:'#fff'}},
-  dallyeok: {title:'새해 인사', w:1080, h:1528, s:2,
+  bojang:   {title:'보장점검', w:1080, h:1440, s:1, one:true,
+             nm:{x:68,y:1335.5,al:'left',size:32,wt:700,col:'#fff'},
+             ph:{x:1012,y:1335.5,al:'right',size:32,wt:700,col:'#fff',tab:true,lb:{text:'문의',size:26,wt:500,col:'#aab4c8',gap:10}}},
+  hangam:   {title:'고액항암치료비', w:1080, h:1900, s:1, one:true,
+             nm:{x:194.8,y:1779.6,al:'left',size:32,wt:700,col:'#fff'},
+             ph:{x:1012,y:1779.6,al:'right',size:32,wt:700,col:'#fff',lb:{text:'문의',size:26,wt:500,col:'rgba(255,255,255,.8)',gap:10}}},
+  hae:      {title:'새해 인사(해)', w:1080, h:1528, s:2,
+             sa:{x:72,y:1442.7,al:'left',size:26,wt:600,col:'#e07a5f',gap:14},
+             nm:{x:72,y:1442.7,al:'left',size:34,wt:800,col:'#4a3a33'},
+             ph:{x:1008,y:1442.7,al:'right',size:34,wt:800,col:'#4a3a33'}},
+  dallyeok: {title:'새해 인사(양)', w:1080, h:1528, s:2,
              sa:{x:72,y:1442.7,al:'left',size:26,wt:600,col:'#e07a5f',gap:14},
              nm:{x:72,y:1442.7,al:'left',size:34,wt:800,col:'#4a3a33'},
              ph:{x:1008,y:1442.7,al:'right',size:34,wt:800,col:'#4a3a33'}}
@@ -188,6 +200,16 @@ function choose(k){
   [...$('pick').children].forEach(b => b.classList.toggle('on', b.dataset.k === k));
   $('out').style.display = 'none';
 }
+// 폰에도 같은 글꼴(프리텐다드)이 쓰이도록 그리기 전에 받아 둠. 못 받아도 4초 뒤엔 그냥 진행.
+let fontP = null;
+function fonts(){
+  if (!fontP) {
+    const t = ME.sa + ME.nm + ME.tt + ME.ph + '문의 ';
+    const all = Promise.all([500,600,700,800].map(w => document.fonts.load(w + ' 30px Pretendard', t))).catch(() => {});
+    fontP = Promise.race([all, new Promise(r => setTimeout(r, 4000))]);
+  }
+  return fontP;
+}
 function put(ctx, s, t, text, x){
   ctx.font = t.wt + ' ' + (t.size*s) + 'px ' + FF;
   ctx.fillStyle = t.col;
@@ -196,6 +218,18 @@ function put(ctx, s, t, text, x){
   try { ctx.letterSpacing = (-0.32*s) + 'px'; } catch(e){}
   ctx.fillText(text, (x ?? t.x)*s, t.y*s);
   return ctx.measureText(text).width / s;
+}
+// 숫자 폭을 모두 같게(원본이 고정폭 숫자를 쓰는 리플렛용). 오른쪽 끝 t.x 에 맞춰 한 글자씩 그림.
+function putTab(ctx, s, t, text){
+  ctx.font = t.wt + ' ' + (t.size*s) + 'px ' + FF;
+  ctx.fillStyle = t.col; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  try { ctx.letterSpacing = (-0.32*s) + 'px'; } catch(e){}
+  const w0 = ctx.measureText('0').width;
+  const cells = [...text].map(ch => { const w = ctx.measureText(ch).width; return {ch, w, adv: /\d/.test(ch) ? w0 : w}; });
+  const total = cells.reduce((a, c) => a + c.adv, 0);
+  let x = t.x*s - total;
+  for (const c of cells) { ctx.fillText(c.ch, x + (c.adv - c.w)/2, t.y*s); x += c.adv; }
+  return total / s;
 }
 // 숨은 표시: 맨 아래 빈 띠에 만든 사람 번호를 아주 옅은 칸으로 새김(눈에는 거의 안 보임).
 // 8자리(2진수) 번호를 3번 되풀이, 한 자리 = 칸 두 개 중 어느 쪽이 옅게 칠해졌는가. 읽기: 표시읽기.py
@@ -213,19 +247,23 @@ function mark(ctx, c, id){
 function render(k, done){
   const c = L[k], who = ME.nm + ' ' + ME.tt;
   const img = new Image();
-  img.onload = () => {
+  img.onload = async () => {
+    await fonts();
     const cv = document.createElement('canvas');
     cv.width = c.w*c.s; cv.height = c.h*c.s;
     const ctx = cv.getContext('2d');
     ctx.drawImage(img, 0, 0, cv.width, cv.height);
-    if (c.sa.before) {            // 오른쪽 정렬: 이름을 먼저 그리고, 그 왼쪽에 사업단
+    if (c.one) {                  // 사업단·이름·직함을 한 줄, 한 모양으로
+      put(ctx, c.s, c.nm, ME.sa + ' ' + who);
+    } else if (c.sa.before) {     // 오른쪽 정렬: 이름을 먼저 그리고, 그 왼쪽에 사업단
       const wd = put(ctx, c.s, c.nm, who);
       put(ctx, c.s, c.sa, ME.sa, c.nm.x - wd - c.sa.gap);
     } else {                      // 왼쪽 정렬: 사업단 다음에 이름
       const wd = put(ctx, c.s, c.sa, ME.sa);
       put(ctx, c.s, c.nm, who, c.sa.x + wd + c.sa.gap);
     }
-    put(ctx, c.s, c.ph, ME.ph);
+    const pw = c.ph.tab ? putTab(ctx, c.s, c.ph, ME.ph) : put(ctx, c.s, c.ph, ME.ph);
+    if (c.ph.lb) put(ctx, c.s, {...c.ph.lb, al:'right', y:c.ph.y}, c.ph.lb.text, c.ph.x - pw - c.ph.lb.gap);   // 「문의」 꼬리표
     mark(ctx, c, ME.id);
     cv.toBlob(b => done(URL.createObjectURL(b)), 'image/png');
   };
