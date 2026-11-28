@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>내 이름 리플렛 만들기</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#f4f1ec;color:#231f1b;letter-spacing:-0.02em;word-break:keep-all;line-height:1.5}
+  .wrap{max-width:560px;margin:0 auto;padding:28px 16px 60px}
+  h1{font-size:26px;font-weight:800;letter-spacing:-0.04em}
+  .lead{font-size:16px;color:#6b635a;margin-top:6px}
+  .step{margin-top:30px}
+  .step h2{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .step h2 i{font-style:normal;display:inline-flex;width:26px;height:26px;border-radius:50%;background:#231f1b;color:#fff;font-size:14px;align-items:center;justify-content:center}
+  .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .pick button{border:3px solid transparent;background:#fff;border-radius:12px;padding:6px 6px 10px;cursor:pointer;font:inherit;color:inherit}
+  .pick button img{width:100%;display:block;border-radius:7px;aspect-ratio:3/4;object-fit:cover;object-position:top}
+  .pick button span{display:block;font-size:14px;font-weight:700;margin-top:8px}
+  .pick button em{display:block;font-style:normal;font-size:12px;font-weight:600;color:#9a8f82;margin-top:2px}
+  .pick button.on{border-color:#b8862b;box-shadow:0 6px 18px rgba(120,85,20,.18)}
+  label{display:block;font-size:14px;font-weight:700;margin-top:14px;color:#4a433b}
+  input{width:100%;height:52px;border:2px solid #d9d2c7;border-radius:10px;padding:0 14px;font:inherit;font-size:18px;margin-top:6px;background:#fff}
+  input:focus{outline:none;border-color:#b8862b}
+  .go{width:100%;height:58px;border:0;border-radius:12px;background:#231f1b;color:#fff;font:inherit;font-size:19px;font-weight:800;margin-top:22px;cursor:pointer}
+  .go:disabled{opacity:.55}
+  .msg{color:#b3261e;font-size:15px;font-weight:700;margin-top:10px;min-height:22px}
+  .me{background:#fff;border-radius:12px;padding:16px 18px;margin-top:12px;border:2px solid #e6dfd4}
+  .me b{display:block;font-size:20px;font-weight:800}
+  .me span{display:block;font-size:16px;color:#4a433b;margin-top:2px}
+  .me small{display:block;font-size:13px;color:#8a8279;margin-top:8px}
+  #main,#out{display:none}
+  #out img{width:100%;display:block;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);margin-top:12px}
+  .save{display:block;text-align:center;line-height:58px;height:58px;border-radius:12px;background:#b8862b;color:#fff;font-size:19px;font-weight:800;margin-top:16px;text-decoration:none}
+  .hint{font-size:14px;color:#6b635a;margin-top:10px;text-align:center}
+  .fine{font-size:13px;color:#8a8279;margin-top:36px}
+  .link{background:none;border:0;font:inherit;font-size:13px;color:#8a8279;text-decoration:underline;cursor:pointer;margin-top:10px}
+  #big{display:none;position:fixed;inset:0;background:rgba(15,12,9,.92);z-index:10;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+  #big.on{display:flex}
+  #big img{max-width:100%;max-height:calc(100vh - 120px);border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  #big .bar{display:flex;gap:10px;margin-top:14px;width:100%;max-width:520px}
+  #big .bar button{flex:1;height:54px;border:0;border-radius:12px;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+  #big .use{background:#b8862b;color:#fff}
+  #big .cls{background:#fff;color:#231f1b;flex:0 0 110px !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>내 이름 리플렛 만들기</h1>
+
+  <!-- 입장 화면 -->
+  <div id="gate">
+    <p class="lead">등록된 분만 쓸 수 있습니다. 안내받은 입장 번호와 본인 전화번호를 적어 주세요.</p>
+    <label for="gc">입장 번호</label><input id="gc" inputmode="numeric" autocomplete="off">
+    <label for="gp">내 전화번호</label><input id="gp" placeholder="예: 010-1234-5678" inputmode="tel" autocomplete="off">
+    <button class="go" id="gin">들어가기</button>
+    <p class="msg" id="gmsg"></p>
+  </div>
+
+  <!-- 만들기 화면 -->
+  <div id="main">
+    <p class="lead">리플렛을 고르고 「만들기」만 누르면, 내 이름이 들어간 리플렛이 나옵니다.</p>
+
+    <div class="step">
+      <h2><i>1</i>리플렛 고르기</h2>
+      <div class="pick" id="pick"></div>
+    </div>
+
+    <div class="step">
+      <h2><i>2</i>이렇게 들어갑니다</h2>
+      <div class="me"><b id="meA"></b><span id="meB"></span><small>내용이 다르면 김초록에게 알려 주세요. 바로 고쳐 드립니다.</small></div>
+      <button class="go" id="go">만들기</button>
+      <p class="msg" id="msg"></p>
+    </div>
+
+    <div class="step" id="out">
+      <h2><i>3</i>완성! 저장해서 쓰세요</h2>
+      <img id="res" alt="완성된 리플렛">
+      <a class="save" id="save" download="리플렛.png">내 폰·컴퓨터에 저장</a>
+      <p class="hint">저장 단추가 안 되면 그림을 길게 눌러 「이미지 저장」을 고르세요.</p>
+    </div>
+
+    <p class="fine">이 페이지는 등록된 분만 쓸 수 있습니다. 링크와 입장 번호는 다른 곳에 전달하지 말아 주세요.<br><button class="link" id="bye">이 기기에서 내 정보 지우기</button></p>
+  </div>
+</div>
+
+<div id="big">
+  <img id="bigImg" alt="리플렛 크게 보기">
+  <div class="bar"><button class="use" id="bigUse">이 리플렛으로 만들기</button><button class="cls" id="bigCls">닫기</button></div>
+</div>
+
+<script src="pack.js"></script>
+<script>
+// 리플렛별 글자 위치 (바탕 그림 기준, s = 그림 배율)
+const L = {
+  jongsin:  {title:'종신보험', w:1080, h:1440, s:1,
+             sa:{x:1008,y:1300.1,al:'right',size:22,wt:600,col:'#ffd98a',gap:12,before:true},
+             nm:{x:1008,y:1300.1,al:'right',size:27,wt:700,col:'#fff'},
+             ph:{x:1008,y:1341.6,al:'right',size:31,wt:700,col:'#fff'}},
+  hando:    {title:'가입한도', w:1080, h:1440, s:1,
+             sa:{x:1008,y:1302.1,al:'right',size:22,wt:600,col:'#ffd98a',gap:12,before:true},
+             nm:{x:1008,y:1302.1,al:'right',size:27,wt:700,col:'#fff'},
+             ph:{x:1008,y:1343.6,al:'right',size:31,wt:700,col:'#fff'}},
+  dallyeok: {title:'새해 인사', w:1080, h:1528, s:2,
+             sa:{x:72,y:1442.7,al:'left',size:26,wt:600,col:'#e07a5f',gap:14},
+             nm:{x:72,y:1442.7,al:'left',size:34,wt:800,col:'#4a3a33'},
+             ph:{x:1008,y:1442.7,al:'right',size:34,wt:800,col:'#4a3a33'}}
+};
+const FF = "'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif";
+const $ = id => document.getElementById(id);
+const BASE = {};          // 풀린 바탕 그림 주소
+let ME = null;            // 풀린 내 정보 {sa,nm,tt,ph}
+let cur = 'jongsin';
+
+// ───────── 잠금 풀기 ─────────
+const unb = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function unlock(code, phone){
+  const digits = phone.replace(/\D/g,'');
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(code.trim() + '|' + digits), 'PBKDF2', false, ['deriveKey']);
+  const pk = await crypto.subtle.deriveKey({name:'PBKDF2', salt:unb(PACK.salt), iterations:PACK.iter, hash:'SHA-256'},
+                                           base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  for (const e of PACK.people) {
+    const raw = unb(e);
+    try {
+      const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:raw.slice(0,12)}, pk, raw.slice(12));
+      return JSON.parse(new TextDecoder().decode(pt));
+    } catch(err) {}
+  }
+  return null;
+}
+async function loadImages(kb64){
+  const K = await crypto.subtle.importKey('raw', unb(kb64), 'AES-GCM', false, ['decrypt']);
+  await Promise.all(Object.keys(L).map(async k => {
+    const raw = new Uint8Array(await (await fetch(k + '.bin')).arrayBuffer());
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:raw.slice(0,12)}, K, raw.slice(12));
+    BASE[k] = URL.createObjectURL(new Blob([pt], {type:'image/png'}));
+  }));
+}
+async function enter(code, phone, quiet){
+  const btn = $('gin'), msg = $('gmsg');
+  if (!code || !phone) { msg.textContent = '입장 번호와 전화번호를 모두 적어 주세요.'; return; }
+  if (!window.crypto || !crypto.subtle) { msg.textContent = '이 화면에서는 열 수 없습니다. 링크를 크롬·사파리·삼성 인터넷으로 열어 주세요.'; return; }
+  btn.disabled = true; msg.style.color = '#6b635a'; msg.textContent = '확인하는 중입니다…';
+  try {
+    const me = await unlock(code, phone);
+    if (!me) {
+      msg.style.color = ''; btn.disabled = false;
+      msg.textContent = quiet ? '' : '입장 번호나 전화번호가 맞지 않습니다. 등록이 안 되어 있다면 김초록에게 알려 주세요.';
+      try { localStorage.removeItem('lf'); } catch(e){}
+      return;
+    }
+    msg.textContent = '리플렛을 불러오는 중입니다…';
+    await loadImages(me.k);
+    ME = me;
+    try { localStorage.setItem('lf', JSON.stringify({c:code, p:phone})); } catch(e){}
+    start();
+  } catch(err) {
+    msg.style.color = ''; btn.disabled = false;
+    msg.textContent = '불러오지 못했습니다. 잠시 뒤 다시 해 주세요.';
+  }
+}
+$('gin').onclick = () => enter($('gc').value, $('gp').value);
+$('gp').onkeydown = e => { if (e.key === 'Enter') $('gin').click(); };
+$('bye').onclick = () => { try { localStorage.removeItem('lf'); } catch(e){} location.hash = ''; location.reload(); };
+
+// ───────── 만들기 화면 ─────────
+function start(){
+  $('gate').style.display = 'none';
+  $('main').style.display = 'block';
+  $('meA').textContent = ME.sa + ' ' + ME.nm + ' ' + ME.tt;
+  $('meB').textContent = ME.ph;
+  const pick = $('pick');
+  pick.innerHTML = '';
+  for (const k in L) {
+    const b = document.createElement('button');
+    b.dataset.k = k;
+    b.innerHTML = '<img src="' + BASE[k] + '" alt=""><span>' + L[k].title + '</span><em>눌러서 크게 보기</em>';
+    b.onclick = () => { choose(k); showBig(k); };
+    pick.appendChild(b);
+  }
+  choose(cur);
+  if (location.hash.startsWith('#t=')) { choose(location.hash.slice(3)); TEST = true; $('go').click(); }
+}
+function choose(k){
+  cur = k;
+  [...$('pick').children].forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  $('out').style.display = 'none';
+}
+function put(ctx, s, t, text, x){
+  ctx.font = t.wt + ' ' + (t.size*s) + 'px ' + FF;
+  ctx.fillStyle = t.col;
+  ctx.textAlign = t.al;
+  ctx.textBaseline = 'alphabetic';
+  try { ctx.letterSpacing = (-0.32*s) + 'px'; } catch(e){}
+  ctx.fillText(text, (x ?? t.x)*s, t.y*s);
+  return ctx.measureText(text).width / s;
+}
+// 숨은 표시: 맨 아래 빈 띠에 만든 사람 번호를 아주 옅은 칸으로 새김(눈에는 거의 안 보임).
+// 8자리(2진수) 번호를 3번 되풀이, 한 자리 = 칸 두 개 중 어느 쪽이 옅게 칠해졌는가. 읽기: 표시읽기.py
+function mark(ctx, c, id){
+  const s = c.s, B = 16*s, y = (c.h - 28)*s, x0 = 72*s;
+  const p = ctx.getImageData(x0, y, 1, 1).data;
+  const d = (p[0] + p[1] + p[2]) / 3 < 128 ? 3 : -3;
+  ctx.fillStyle = 'rgb(' + (p[0]+d) + ',' + (p[1]+d) + ',' + (p[2]+d) + ')';
+  for (let i = 0; i < 24; i++) {
+    const bit = (id >> (7 - (i % 8))) & 1;
+    ctx.fillRect(x0 + (2*i + (bit ? 0 : 1))*B, y, B, B);
+  }
+}
+// 바탕 그림 위에 사업단·이름·전화를 그려 완성 그림 주소를 돌려줌
+function render(k, done){
+  const c = L[k], who = ME.nm + ' ' + ME.tt;
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement('canvas');
+    cv.width = c.w*c.s; cv.height = c.h*c.s;
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    if (c.sa.before) {            // 오른쪽 정렬: 이름을 먼저 그리고, 그 왼쪽에 사업단
+      const wd = put(ctx, c.s, c.nm, who);
+      put(ctx, c.s, c.sa, ME.sa, c.nm.x - wd - c.sa.gap);
+    } else {                      // 왼쪽 정렬: 사업단 다음에 이름
+      const wd = put(ctx, c.s, c.sa, ME.sa);
+      put(ctx, c.s, c.nm, who, c.sa.x + wd + c.sa.gap);
+    }
+    put(ctx, c.s, c.ph, ME.ph);
+    mark(ctx, c, ME.id);
+    cv.toBlob(b => done(URL.createObjectURL(b)), 'image/png');
+  };
+  img.src = BASE[k];
+}
+// 그림을 누르면 내 이름이 들어간 모습을 화면 가득 크게
+function showBig(k){ render(k, url => { $('bigImg').src = url; $('big').classList.add('on'); }); }
+function hideBig(){ $('big').classList.remove('on'); }
+$('big').onclick = e => { if (e.target.id === 'big' || e.target.id === 'bigImg') hideBig(); };
+$('bigCls').onclick = hideBig;
+$('bigUse').onclick = () => { hideBig(); $('go').click(); };
+
+let TEST = false;
+$('go').onclick = () => {
+  const c = L[cur];
+  render(cur, url => {
+    $('res').src = url;
+    $('save').href = url;
+    $('save').download = c.title.replace(/\s/g,'') + '_' + ME.nm + '.png';
+    $('out').style.display = 'block';
+    $('out').scrollIntoView({behavior:'smooth'});
+    if (TEST) document.body.innerHTML = '<img id="done" src="' + url + '" style="display:block;width:1080px">';
+  });
+};
+
+// 한 번 들어온 기기는 다음부터 바로 열림
+try {
+  const s = JSON.parse(localStorage.getItem('lf') || 'null');
+  if (s && s.c && s.p) { $('gc').value = s.c; $('gp').value = s.p; enter(s.c, s.p, true); }
+} catch(e){}
+// 점검용: #x=입장번호,전화번호  (뒤에 &t=jongsin 을 붙이면 완성 그림만)
+if (location.hash.startsWith('#x=')) {
+  const [a, t] = location.hash.slice(3).split('&t=');
+  const [c, p] = a.split(',');
+  if (t) location.hash = '#t=' + t;
+  $('gc').value = c; $('gp').value = p; enter(c, p);
+}
+</script>
+</body>
+</html>
