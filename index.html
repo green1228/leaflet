@@ -36,6 +36,8 @@
   #out img{width:100%;display:block;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);margin-top:12px}
   .save{display:block;text-align:center;line-height:58px;height:58px;border-radius:12px;background:#b8862b;color:#fff;font-size:19px;font-weight:800;margin-top:16px;text-decoration:none}
   .hint{font-size:14px;color:#6b635a;margin-top:10px;text-align:center}
+  .warn{background:#fff4f2;border:2px solid #e3b3ac;border-radius:12px;padding:14px 16px;margin-top:18px;font-size:14px;line-height:1.6;color:#5a2a25}
+  .warn b{display:block;font-size:16px;font-weight:800;color:#b3261e;margin-bottom:4px}
   .fine{font-size:13px;color:#8a8279;margin-top:36px}
   .link{background:none;border:0;font:inherit;font-size:13px;color:#8a8279;text-decoration:underline;cursor:pointer;margin-top:10px}
   #big{display:none;position:fixed;inset:0;background:rgba(15,12,9,.92);z-index:10;flex-direction:column;align-items:center;justify-content:center;padding:14px}
@@ -58,6 +60,7 @@
     <label for="gp">내 전화번호</label><input id="gp" placeholder="예: 010-1234-5678" inputmode="tel" autocomplete="off">
     <button class="go" id="gin">들어가기</button>
     <p class="msg" id="gmsg"></p>
+    <div class="warn"><b>외부 유출 금지</b>이 페이지의 링크와 입장 번호는 다른 사람에게 넘기지 마세요. 여기서 받은 리플렛은 본인 고객 안내에만 쓰고, 다른 설계사나 외부에 넘기지 마세요. 공유로 생기는 책임은 내려받은 본인에게 있습니다.</div>
   </div>
 
   <!-- 만들기 화면 -->
@@ -81,6 +84,7 @@
       <img id="res" alt="완성된 리플렛">
       <a class="save" id="save" download="리플렛.png">내 폰·컴퓨터에 저장</a>
       <p class="hint">저장 단추가 안 되면 그림을 길게 눌러 「이미지 저장」을 고르세요.</p>
+      <div class="warn"><b>외부 유출 금지</b>이 페이지의 링크와 입장 번호는 다른 사람에게 넘기지 마세요. 여기서 받은 리플렛은 본인 고객 안내에만 쓰고, 다른 설계사나 외부에 넘기지 마세요. 공유로 생기는 책임은 내려받은 본인에게 있습니다.</div>
     </div>
 
     <p class="fine">이 페이지는 등록된 분만 쓸 수 있습니다. 링크와 입장 번호는 다른 곳에 전달하지 말아 주세요.<br><button class="link" id="bye">이 기기에서 내 정보 지우기</button></p>
