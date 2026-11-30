@@ -300,6 +300,16 @@ $('bigCls').onclick = hideBig;
 $('bigUse').onclick = () => { hideBig(); $('go').click(); };
 
 let TEST = false;
+// 누가 무엇을 만들었는지 기록(초록님 구글 폼 응답으로 한 줄씩 쌓임). 전화번호 대신 등록 번호만 보낸다. 실패해도 페이지는 그대로 동작.
+const LOG = 'https://docs.google.com/forms/d/1IeyXK66HlEoFtFtDHnaxHduL3F6sRqJFMepkzm3Jaaw/formResponse';
+function logIt(what){
+  try {
+    if (TEST || !ME || location.hostname !== 'green1228.github.io') return;
+    const b = new URLSearchParams({'entry.1931085998':ME.nm, 'entry.643375980':ME.tt, 'entry.1376055570':'등록 '+ME.id+'번',
+                                   'entry.189247245':ME.sa, 'entry.125186173':what});
+    fetch(LOG, {method:'POST', mode:'no-cors', body:b}).catch(()=>{});
+  } catch(e) {}
+}
 $('go').onclick = () => {
   const c = L[cur];
   render(cur, url => {
@@ -307,6 +317,8 @@ $('go').onclick = () => {
     $('save').href = url;
     $('save').download = c.title.replace(/\s/g,'') + '_' + ME.nm + '.png';
     $('out').style.display = 'block';
+    logIt(c.title + ' · 만들기');
+    $('save').onclick = () => logIt(c.title + ' · 저장');
     $('out').scrollIntoView({behavior:'smooth'});
     if (TEST) document.body.innerHTML = '<img id="done" src="' + url + '" style="display:block;width:1080px">';
   });
