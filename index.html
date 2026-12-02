@@ -78,6 +78,10 @@
     <div class="step">
       <h2><i>2</i>이렇게 들어갑니다</h2>
       <div class="me"><b id="meA"></b><span id="meB"></span><small>내용이 다르면 김초록에게 알려 주세요. 바로 고쳐 드립니다.</small></div>
+      <div id="cnBox" style="display:none">
+        <label for="cn">받는 고객 이름 (비워 두면 이름 없이 나옵니다)</label><input id="cn" placeholder="예: 홍길동" maxlength="20" autocomplete="off">
+        <p class="hint" style="text-align:left">「홍길동 고객님,」으로 들어갑니다. 고객 이름은 어디에도 저장되지 않습니다.</p>
+      </div>
       <button class="go" id="go">만들기</button>
       <p class="msg" id="msg"></p>
     </div>
@@ -114,6 +118,11 @@
 <script>
 // 리플렛별 글자 위치 (바탕 그림 기준, s = 그림 배율)
 const L = {
+  geomjin:  {title:'건강검진 안내', w:1080, h:1440, s:1,
+             to:{x:72,y:170,al:'left',size:34,wt:700,col:'#17242c',ls:-0.68},
+             sa:{x:1008,y:1299.7,al:'right',size:22,wt:600,col:'#ffd98a',gap:12,before:true},
+             nm:{x:1008,y:1299.7,al:'right',size:27,wt:700,col:'#fff'},
+             ph:{x:1008,y:1341.2,al:'right',size:31,wt:700,col:'#fff',tab:true}},
   jongsin:  {title:'종신보험', w:1080, h:1440, s:1,
              sa:{x:1008,y:1300.1,al:'right',size:22,wt:600,col:'#ffd98a',gap:12,before:true},
              nm:{x:1008,y:1300.1,al:'right',size:27,wt:700,col:'#fff'},
@@ -227,13 +236,16 @@ function start(){
     pick.appendChild(b);
   }
   choose(cur);
-  if (location.hash.startsWith('#t=')) { choose(location.hash.slice(3)); TEST = true; $('go').click(); }
+  if (location.hash.startsWith('#t=')) { const [tk, tc] = decodeURIComponent(location.hash.slice(3)).split('&c='); choose(tk); if (tc) $('cn').value = tc; TEST = true; $('go').click(); }
 }
 function choose(k){
   cur = k;
   [...$('pick').children].forEach(b => b.classList.toggle('on', b.dataset.k === k));
   $('out').style.display = 'none';
+  $('cnBox').style.display = L[k].to ? 'block' : 'none';
 }
+// 받는 고객 이름(고객 이름 줄이 있는 리플렛에서만). 끝에 붙인 「고객님」「님」은 떼고 씀.
+const custName = () => L[cur].to ? $('cn').value.replace(/\s*(고객님|님)\s*$/, '').trim() : '';
 // 폰에도 같은 글꼴(프리텐다드)이 쓰이도록 그리기 전에 받아 둠. 못 받아도 4초 뒤엔 그냥 진행.
 let fontP = null;
 function fonts(){
@@ -249,7 +261,7 @@ function put(ctx, s, t, text, x){
   ctx.fillStyle = t.col;
   ctx.textAlign = t.al;
   ctx.textBaseline = 'alphabetic';
-  try { ctx.letterSpacing = (-0.32*s) + 'px'; } catch(e){}
+  try { ctx.letterSpacing = ((t.ls ?? -0.32)*s) + 'px'; } catch(e){}
   ctx.fillText(text, (x ?? t.x)*s, t.y*s);
   return ctx.measureText(text).width / s;
 }
@@ -280,13 +292,16 @@ function mark(ctx, c, id){
 // 바탕 그림 위에 사업단·이름·전화를 그려 완성 그림 주소를 돌려줌
 function render(k, done){
   const c = L[k], who = ME.nm + ' ' + ME.tt;
+  const cn = c.to ? custName() : '';
   const img = new Image();
   img.onload = async () => {
     await fonts();
+    if (cn) await Promise.race([document.fonts.load('700 30px Pretendard', cn + ' 고객님,').catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
     const cv = document.createElement('canvas');
     cv.width = c.w*c.s; cv.height = c.h*c.s;
     const ctx = cv.getContext('2d');
     ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    if (cn) put(ctx, c.s, c.to, cn + ' 고객님,');
     if (c.one) {                  // 사업단·이름·직함을 한 줄, 한 모양으로
       put(ctx, c.s, c.nm, ME.sa + ' ' + who);
     } else if (c.sa.before) {     // 오른쪽 정렬: 이름을 먼저 그리고, 그 왼쪽에 사업단
@@ -331,7 +346,8 @@ $('go').onclick = () => {
   render(cur, url => {
     $('res').src = url;
     $('save').href = url;
-    $('save').download = c.title.replace(/\s/g,'') + '_' + ME.nm + '.png';
+    const cn = custName();
+    $('save').download = c.title.replace(/\s/g,'') + '_' + ME.nm + (cn ? '_' + cn.replace(/[\/:*?"<>|]/g,'') + '고객님' : '') + '.png';
     $('out').style.display = 'block';
     logIt(c.title + ' · 만들기');
     $('save').onclick = () => logIt(c.title + ' · 저장');
