@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>내 이름으로 만드는 인사 카드</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;background:#f4f1ec;color:#2a2622;letter-spacing:-0.02em;word-break:keep-all;-webkit-text-size-adjust:100%}
+  .wrap{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:25px;font-weight:800;line-height:1.35}
+  .lead{font-size:15.5px;line-height:1.6;color:#6b635b;margin-top:8px}
+  .box{background:#fff;border-radius:16px;padding:18px;margin-top:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .box h2{font-size:17px;font-weight:800;margin-bottom:12px}
+  label{display:block;font-size:14px;font-weight:600;color:#6b635b;margin:12px 0 6px}
+  label i{font-style:normal;font-weight:500;color:#a39a90}
+  input{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px solid #ddd6cd;border-radius:11px;background:#fff;color:#2a2622}
+  input:focus{outline:none;border-color:#2e7d4f}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  .note{font-size:13px;line-height:1.55;color:#8a8178;margin-top:12px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+  .card img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  .card span{display:block;font-size:14.5px;font-weight:700;margin-top:7px}
+  #result{display:none}
+  #out{width:100%;border-radius:12px;display:block;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .btn{display:block;width:100%;font:inherit;font-size:17px;font-weight:800;padding:15px;border:0;border-radius:12px;background:#2e7d4f;color:#fff;margin-top:14px;cursor:pointer;text-align:center;text-decoration:none}
+  .btn.sub{background:#ece7df;color:#2a2622}
+  .warn{color:#c0452f;font-size:14px;font-weight:600;margin-top:10px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>내 이름으로 만드는<br>인사 카드</h1>
+  <p class="lead">이름과 전화번호를 적고 카드를 고르면, 내 이름이 들어간 그림이 바로 만들어집니다.</p>
+
+  <div class="box">
+    <h2>1. 내 정보 적기</h2>
+    <label for="sa">소속 <i>(비워도 됩니다)</i></label>
+    <input id="sa" placeholder="예: ○○사업단" maxlength="16" autocomplete="off">
+    <div class="row">
+      <div><label for="nm">이름</label><input id="nm" placeholder="홍길동" maxlength="8" autocomplete="off"></div>
+      <div><label for="jt">직함 <i>(비워도 됩니다)</i></label><input id="jt" placeholder="예: 팀장" maxlength="8" autocomplete="off"></div>
+    </div>
+    <label for="ph">전화번호</label>
+    <input id="ph" placeholder="010-0000-0000" maxlength="13" inputmode="tel" autocomplete="off">
+    <p class="note">적으신 내용은 이 휴대폰(컴퓨터) 안에서만 쓰이며, 어디에도 보내지 않습니다. 다음에 편하도록 이 기기에만 기억해 둡니다.</p>
+  </div>
+
+  <div class="box">
+    <h2>2. 카드 고르기</h2>
+    <div class="grid" id="grid"></div>
+    <p class="warn" id="warn">이름과 전화번호를 먼저 적어 주세요.</p>
+  </div>
+
+  <div class="box" id="result">
+    <h2>3. 저장하기</h2>
+    <img id="out" alt="완성된 카드">
+    <a class="btn" id="save" download="card.jpg">그림 저장</a>
+    <p class="note">저장 단추가 안 되면 그림을 길게 눌러 「이미지 저장」을 고르세요.</p>
+    <button class="btn sub" id="again" type="button">다른 카드 고르기</button>
+  </div>
+</div>
+
+<script>
+// 카드 목록. y = 이름 줄 가운데 높이, tone = 글자색 (dark: 흰 글씨 / paper: 짙은 글씨)
+var CARDS=[
+  {k:'yearend', t:'한 해 마무리 인사', y:1307.3, tone:'dark'},
+  {k:'newyear', t:'새해 인사 (해돋이)', y:1307.3, tone:'dark'},
+  {k:'newyear2',t:'새해 인사 (양)',     y:1307.3, tone:'paper'},
+  {k:'seol',    t:'설 명절 인사',       y:1307.3, tone:'dark'},
+  {k:'birthday',t:'생일 축하',          y:1307.3, tone:'dark'},
+  {k:'tax',     t:'연말정산 챙기기',     y:1240.3, tone:'dark'},
+  {k:'claim',   t:'보험금 청구 서류',    y:1265.8, tone:'dark'}
+];
+var TONE={dark:{sa:'#ffd98a',tx:'#ffffff',sh:true}, paper:{sa:'#e0694f',tx:'#4a3a30',sh:false}};
+var FONT="'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif";
+var $=function(i){return document.getElementById(i)};
+var F=['sa','nm','jt','ph'];
+
+// 이 기기에만 기억
+try{var s=JSON.parse(localStorage.getItem('giftcard')||'{}');F.forEach(function(f){if(s[f])$(f).value=s[f]})}catch(e){}
+function remember(){try{var o={};F.forEach(function(f){o[f]=$(f).value.trim()});localStorage.setItem('giftcard',JSON.stringify(o))}catch(e){}}
+$('ph').addEventListener('input',function(){
+  var d=this.value.replace(/\D/g,'').slice(0,11);
+  this.value=d.length>7?d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4):d.length>3?d.slice(0,3)+'-'+d.slice(3):d;
+});
+
+CARDS.forEach(function(c){
+  var b=document.createElement('button');b.className='card';b.type='button';
+  b.innerHTML='<img src="'+c.k+'.jpg" alt="" loading="lazy"><span>'+c.t+'</span>';
+  b.onclick=function(){make(c)};$('grid').appendChild(b);
+});
+
+function make(c){
+  var nm=$('nm').value.trim(), ph=$('ph').value.trim();
+  if(!nm||!ph){$('warn').style.display='block';$('nm').scrollIntoView({behavior:'smooth',block:'center'});return}
+  $('warn').style.display='none';remember();
+  var img=new Image();
+  img.onload=function(){
+    var cv=document.createElement('canvas');cv.width=1080;cv.height=1440;var x=cv.getContext('2d');
+    x.drawImage(img,0,0,1080,1440);
+    var T=TONE[c.tone], R=1008, name=nm+($('jt').value.trim()?' '+$('jt').value.trim():''), sa=$('sa').value.trim();
+    x.textAlign='right';x.textBaseline='middle';
+    if(T.sh){x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=16;x.shadowOffsetY=2}
+    x.font='700 29px '+FONT;x.fillStyle=T.tx;x.fillText(name,R,c.y);
+    var w=x.measureText(name).width;
+    if(sa){x.font='600 24px '+FONT;x.fillStyle=T.sa;x.fillText(sa,R-w-12,c.y+2)}
+    x.font='700 34px '+FONT;x.fillStyle=T.tx;x.fillText(ph,R,c.y+44.9);
+    var url=cv.toDataURL('image/jpeg',.92);
+    $('out').src=url;$('save').href=url;$('save').download=c.t.replace(/[ ()]/g,'')+'_'+nm+'.jpg';
+    $('result').style.display='block';$('result').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  img.src=c.k+'.jpg';
+}
+$('again').onclick=function(){$('grid').scrollIntoView({behavior:'smooth',block:'center'})};
+
+// 시험용: ?demo=카드이름 으로 열면 보기 이름으로 바로 만든다
+var dq=new URLSearchParams(location.search).get('demo');
+if(dq){$('sa').value='보기사업단';$('nm').value='홍길동';$('jt').value='팀장';$('ph').value='010-0000-0000';
+  var dc=CARDS.filter(function(c){return c.k==dq})[0];if(dc){var _r=remember;remember=function(){};make(dc);remember=_r;
+    setTimeout(function(){document.body.innerHTML='<img src="'+$('out').src+'" style="width:1080px;display:block">';document.body.style.background='#fff'},600)}}
+</script>
+</body>
+</html>
