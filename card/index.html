@@ -27,11 +27,21 @@
   #out{width:100%;border-radius:12px;display:block;box-shadow:0 2px 10px rgba(0,0,0,.18)}
   .btn{display:block;width:100%;font:inherit;font-size:17px;font-weight:800;padding:15px;border:0;border-radius:12px;background:#2e7d4f;color:#fff;margin-top:14px;cursor:pointer;text-align:center;text-decoration:none}
   .btn.sub{background:#ece7df;color:#2a2622}
+  #gate{max-width:420px;margin:0 auto;padding:70px 22px}
+  #gate p.lead{margin-bottom:18px}
+  #main{display:none}
   .warn{color:#c0452f;font-size:14px;font-weight:600;margin-top:10px;display:none}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="gate">
+  <h1>내 이름으로 만드는<br>인사 카드</h1>
+  <p class="lead">방에서 알려 드린 비밀번호를 적어 주세요.</p>
+  <input id="pw" type="password" inputmode="numeric" placeholder="비밀번호" maxlength="20" autocomplete="off">
+  <button class="btn" id="pwgo" type="button">들어가기</button>
+  <p class="warn" id="pwmsg">비밀번호가 맞지 않습니다.</p>
+</div>
+<div class="wrap" id="main">
   <h1>내 이름으로 만드는<br>인사 카드</h1>
   <p class="lead">이름과 전화번호를 적고 카드를 고르면, 내 이름이 들어간 그림이 바로 만들어집니다.</p>
 
@@ -87,11 +97,20 @@ $('ph').addEventListener('input',function(){
   this.value=d.length>7?d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4):d.length>3?d.slice(0,3)+'-'+d.slice(3):d;
 });
 
+// 비밀번호 문: 맞게 넣어야 카드가 보인다. 한 번 맞으면 이 기기에서는 다시 묻지 않는다. (비밀번호 자체는 여기 적혀 있지 않고, 바꾼 값만 있다)
+function hh(t){var a=0xdeadbeef,b=0x41c6ce57;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)}
+var PWH='ixblgk2slx';
+function openUp(){$('gate').style.display='none';$('main').style.display='block';
 CARDS.forEach(function(c){
   var b=document.createElement('button');b.className='card';b.type='button';
   b.innerHTML='<img src="'+c.k+'.jpg" alt="" loading="lazy"><span>'+c.t+'</span>';
   b.onclick=function(){make(c)};$('grid').appendChild(b);
-});
+});}
+function tryPw(v,quiet){if(hh('giftcard:'+v.trim())===PWH){try{localStorage.setItem('giftpw',v.trim())}catch(e){}openUp();return true}if(!quiet)$('pwmsg').style.display='block';return false}
+$('pwgo').onclick=function(){tryPw($('pw').value)};
+$('pw').onkeydown=function(e){if(e.key==='Enter')tryPw(this.value)};
+var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+try{var sp=localStorage.getItem('giftpw');if(sp)tryPw(sp,true)}catch(e){}
 
 function make(c){
   var nm=$('nm').value.trim(), ph=$('ph').value.trim();
@@ -116,11 +135,12 @@ function make(c){
 }
 $('again').onclick=function(){$('grid').scrollIntoView({behavior:'smooth',block:'center'})};
 
-// 시험용: ?demo=카드이름 으로 열면 보기 이름으로 바로 만든다
+// 시험용(이 컴퓨터 안에서만): ?demo=카드이름 으로 열면 보기 이름으로 바로 만든다. ?pwtest=값 은 비밀번호 문 시험.
 var dq=new URLSearchParams(location.search).get('demo');
-if(dq){$('sa').value='보기사업단';$('nm').value='홍길동';$('jt').value='팀장';$('ph').value='010-0000-0000';
+if(dq&&LOCAL){openUp();$('sa').value='보기사업단';$('nm').value='홍길동';$('jt').value='팀장';$('ph').value='010-0000-0000';
   var dc=CARDS.filter(function(c){return c.k==dq})[0];if(dc){var _r=remember;remember=function(){};make(dc);remember=_r;
     setTimeout(function(){document.body.innerHTML='<img src="'+$('out').src+'" style="width:1080px;display:block">';document.body.style.background='#fff'},600)}}
+var pt=new URLSearchParams(location.search).get('pwtest');if(pt!==null&&LOCAL){$('pw').value=pt;$('pwgo').click()}
 </script>
 </body>
 </html>
