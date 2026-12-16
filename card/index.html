@@ -43,7 +43,7 @@
 </div>
 <div class="wrap" id="main">
   <h1>내 이름으로 만드는<br>인사 카드</h1>
-  <p class="lead">이름과 전화번호를 적고 카드를 고르면, 내 이름이 들어간 그림이 바로 만들어집니다.</p>
+  <p class="lead">이름을 적고 카드를 고르면, 내 이름이 들어간 그림이 바로 만들어집니다.</p>
 
   <div class="box">
     <h2>1. 내 정보 적기</h2>
@@ -53,7 +53,7 @@
       <div><label for="nm">이름</label><input id="nm" placeholder="홍길동" maxlength="8" autocomplete="off"></div>
       <div><label for="jt">직함 <i>(비워도 됩니다)</i></label><input id="jt" placeholder="예: 팀장" maxlength="8" autocomplete="off"></div>
     </div>
-    <label for="ph">전화번호</label>
+    <label for="ph">전화번호 <i>(비워도 됩니다)</i></label>
     <input id="ph" placeholder="010-0000-0000" maxlength="13" inputmode="tel" autocomplete="off">
     <p class="note">적으신 내용은 이 휴대폰(컴퓨터) 안에서만 쓰이며, 어디에도 보내지 않습니다. 다음에 편하도록 이 기기에만 기억해 둡니다.</p>
   </div>
@@ -61,7 +61,7 @@
   <div class="box">
     <h2>2. 카드 고르기</h2>
     <div class="grid" id="grid"></div>
-    <p class="warn" id="warn">이름과 전화번호를 먼저 적어 주세요.</p>
+    <p class="warn" id="warn">이름을 먼저 적어 주세요.</p>
   </div>
 
   <div class="box" id="result">
@@ -114,7 +114,7 @@ try{var sp=localStorage.getItem('giftpw');if(sp)tryPw(sp,true)}catch(e){}
 
 function make(c){
   var nm=$('nm').value.trim(), ph=$('ph').value.trim();
-  if(!nm||!ph){$('warn').style.display='block';$('nm').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(!nm){$('warn').style.display='block';$('nm').scrollIntoView({behavior:'smooth',block:'center'});return}
   $('warn').style.display='none';remember();
   var img=new Image();
   img.onload=function(){
@@ -123,10 +123,11 @@ function make(c){
     var T=TONE[c.tone], R=1008, name=nm+($('jt').value.trim()?' '+$('jt').value.trim():''), sa=$('sa').value.trim();
     x.textAlign='right';x.textBaseline='middle';
     if(T.sh){x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=16;x.shadowOffsetY=2}
-    x.font='700 29px '+FONT;x.fillStyle=T.tx;x.fillText(name,R,c.y);
+    var ny=ph?c.y:c.y+38;
+    x.font='700 29px '+FONT;x.fillStyle=T.tx;x.fillText(name,R,ny);
     var w=x.measureText(name).width;
-    if(sa){x.font='600 24px '+FONT;x.fillStyle=T.sa;x.fillText(sa,R-w-12,c.y+2)}
-    x.font='700 34px '+FONT;x.fillStyle=T.tx;x.fillText(ph,R,c.y+44.9);
+    if(sa){x.font='600 24px '+FONT;x.fillStyle=T.sa;x.fillText(sa,R-w-12,ny+2)}
+    if(ph){x.font='700 34px '+FONT;x.fillStyle=T.tx;x.fillText(ph,R,c.y+44.9)}
     var url=cv.toDataURL('image/jpeg',.92);
     $('out').src=url;$('save').href=url;$('save').download=c.t.replace(/[ ()]/g,'')+'_'+nm+'.jpg';
     $('result').style.display='block';$('result').scrollIntoView({behavior:'smooth',block:'start'});
@@ -137,7 +138,7 @@ $('again').onclick=function(){$('grid').scrollIntoView({behavior:'smooth',block:
 
 // 시험용(이 컴퓨터 안에서만): ?demo=카드이름 으로 열면 보기 이름으로 바로 만든다. ?pwtest=값 은 비밀번호 문 시험.
 var dq=new URLSearchParams(location.search).get('demo');
-if(dq&&LOCAL){openUp();$('sa').value='보기사업단';$('nm').value='홍길동';$('jt').value='팀장';$('ph').value='010-0000-0000';
+if(dq&&LOCAL){openUp();var Q=new URLSearchParams(location.search),gv=function(k,d){return Q.get(k)!==null?Q.get(k):d};$('sa').value=gv('sa','보기사업단');$('nm').value=gv('nm','홍길동');$('jt').value=gv('jt','팀장');$('ph').value=gv('ph','010-0000-0000');
   var dc=CARDS.filter(function(c){return c.k==dq})[0];if(dc){var _r=remember;remember=function(){};make(dc);remember=_r;
     setTimeout(function(){document.body.innerHTML='<img src="'+$('out').src+'" style="width:1080px;display:block">';document.body.style.background='#fff'},600)}}
 var pt=new URLSearchParams(location.search).get('pwtest');if(pt!==null&&LOCAL){$('pw').value=pt;$('pwgo').click()}
